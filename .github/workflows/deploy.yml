@@ -1,0 +1,60 @@
+# GitHub Pages 공식 배포 방식.
+# 액션 버전은 2026-12-30에 각 저장소의 최신 릴리스로 고정했다.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 배포는 한 번에 하나만. 진행 중인 배포는 끊지 않는다.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # prebuild 에서 글꼴 subset 과 app-ads.txt 를 만든다.
+      # og.png·QR·파비콘은 브라우저가 필요해 저장소에 넣어 두고 여기서 만들지 않는다.
+      - run: npm run build
+
+      # 검수에서 실제 브라우저로 폭·자바스크립트 끔·동작 줄이기를 확인한다
+      - run: npx playwright install --with-deps chromium
+
+      - name: 배포 전 검수
+        run: npm run check
+
+      # enablement: true 면 저장소 설정에서 Pages 를 직접 켜지 않아도 된다
+      - uses: actions/configure-pages@v6.0.0
+        with:
+          enablement: true
+
+      - uses: actions/upload-pages-artifact@v5.0.1
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5.0.1

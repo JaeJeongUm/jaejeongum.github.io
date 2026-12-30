@@ -1,0 +1,100 @@
+---
+/**
+ * ⑧ 출퇴근역의 "초성으로 역 찾기" 작은 체험.
+ * 앱 화면처럼 꾸미지 않고 글자만으로 보여 준다.
+ */
+const CHO = 'ㅎㄷㅇㄱ';
+const NAME = '홍대입구';
+---
+
+<div class="cs" data-chosung data-cho={CHO} data-name={NAME}>
+  <p class="cs-row">
+    <span class="cs-in" data-cs-in>{CHO}</span>
+    <span class="cs-arrow" aria-hidden="true">→</span>
+    <span class="cs-out" data-cs-out>{NAME}</span>
+  </p>
+  <button type="button" class="cs-replay" data-cs-replay hidden>다시 보기</button>
+  <p class="sr-only">초성 {CHO}를 입력하면 {NAME} 역을 찾아요.</p>
+</div>
+
+<style>
+  .cs { display: grid; gap: 12px; justify-items: start; }
+
+  .cs-row {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: clamp(26px, 6vw, 38px);
+    line-height: 1.25;
+  }
+  .cs-in {
+    color: var(--teal);
+    letter-spacing: 0.06em;
+    min-width: 3.2em;
+  }
+  .cs-arrow { color: var(--sub); font-size: 0.7em; }
+  .cs-out { color: var(--ink); }
+
+  .cs-replay {
+    border: 0;
+    background: transparent;
+    color: var(--teal);
+    font: inherit;
+    font-family: 'Pretendard', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 6px 2px;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+</style>
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+
+  for (const box of document.querySelectorAll<HTMLElement>('[data-chosung]')) {
+    const cho = box.dataset.cho ?? '';
+    const name = box.dataset.name ?? '';
+    const inEl = box.querySelector<HTMLElement>('[data-cs-in]');
+    const outEl = box.querySelector<HTMLElement>('[data-cs-out]');
+    const replay = box.querySelector<HTMLButtonElement>('[data-cs-replay]');
+    if (!inEl || !outEl || !replay) continue;
+
+    // 동작 줄이기면 완성된 모습 그대로 둔다
+    if (reduce.matches) continue;
+
+    let timer: number | undefined;
+    const play = () => {
+      clearInterval(timer);
+      let i = 0;
+      inEl.textContent = '';
+      outEl.textContent = '';
+      timer = window.setInterval(() => {
+        i++;
+        inEl.textContent = cho.slice(0, i);
+        outEl.textContent = name.slice(0, i);
+        if (i >= cho.length) clearInterval(timer);
+      }, 320);
+    };
+
+    replay.hidden = false;
+    replay.addEventListener('click', play);
+
+    let done = false;
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const en of entries) {
+          if (!en.isIntersecting || done) continue;
+          done = true;
+          io.disconnect();
+          play();
+        }
+      },
+      { threshold: 0.6 }
+    );
+    io.observe(box);
+  }
+</script>

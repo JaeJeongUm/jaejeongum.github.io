@@ -1,0 +1,18 @@
+---
+interface Props {
+  /** 노선 띠의 역 id 와 같아야 한다 */
+  id: string;
+  /** 눈썹 자리에 보이는 역 이름 */
+  name: string;
+  dark?: boolean;
+  class?: string;
+}
+const { id, name, dark = false, class: cls = '' } = Astro.props;
+---
+
+<section id={id} class={`station ${dark ? 'dark' : ''} ${cls}`} aria-labelledby={`${id}-t`}>
+  <div class="shell">
+    <p class="eyebrow">{name}</p>
+    <slot />
+  </div>
+</section>

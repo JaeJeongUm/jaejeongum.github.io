@@ -1,0 +1,493 @@
+---
+import Base from '../layouts/Base.astro';
+import LineRail from '../components/LineRail.astro';
+import Station from '../components/Station.astro';
+import Screen from '../components/Screen.astro';
+import ScreenPair from '../components/ScreenPair.astro';
+import StoreCta from '../components/StoreCta.astro';
+import FaqList from '../components/FaqList.astro';
+import ChosungDemo from '../components/ChosungDemo.astro';
+import { faqJsonLd } from '../content/faq';
+import { SITE_URL, APP_STORE_URL, APP_NAME, APP_TITLE_FULL } from '../site.config';
+
+import lockClock from '../assets/ui/lock-clock.png';
+import lockMoving from '../assets/ui/lock-moving.png';
+import lockArriving from '../assets/ui/lock-arriving.png';
+import alertBefore from '../assets/ui/alert-before.png';
+import alertBeforeWatch from '../assets/ui/alert-before-watch.png';
+import alertArrive from '../assets/ui/alert-arrive.png';
+import alertArriveWatch from '../assets/ui/alert-arrive-watch.png';
+import pickSearching from '../assets/ui/pick-searching.png';
+import pickSelected from '../assets/ui/pick-selected.png';
+import transferBefore from '../assets/ui/transfer-before.png';
+import transferCard from '../assets/ui/transfer-card.png';
+import transferAfter from '../assets/ui/transfer-after.png';
+import liveTrain from '../assets/ui/live-train.png';
+import liveStep1 from '../assets/ui/live-step1.png';
+import liveStep2 from '../assets/ui/live-step2.png';
+import liveStep3 from '../assets/ui/live-step3.png';
+import watchMain from '../assets/ui/watch-main.png';
+import watchBefore from '../assets/ui/watch-before.png';
+import watchArrive from '../assets/ui/watch-arrive.png';
+
+const title = '이번역 어디야? - 지하철 하차 알림·실시간 노선도 앱';
+const description =
+  '잠금화면에서 이번 역을 확인하고, 내릴 역이 가까워지면 미리 알려주는 수도권 지하철 앱. 환승 안내와 Apple Watch도 지원해요.';
+
+const appJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: APP_NAME,
+  alternateName: APP_TITLE_FULL,
+  description,
+  url: SITE_URL,
+  installUrl: APP_STORE_URL,
+  applicationCategory: 'TravelApplication',
+  applicationSubCategory: '내비게이션',
+  operatingSystem: 'iOS 17.0 이상, watchOS',
+  inLanguage: 'ko',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
+};
+
+const liveSteps = [
+  { img: liveStep1, alt: '이번 역 역삼, 다음 선릉, 삼성까지 3정거장 약 6분으로 표시된 안내 카드' },
+  { img: liveStep2, alt: '이번 역 선릉, 다음 삼성, 삼성까지 2정거장 약 5분으로 표시된 안내 카드' },
+  { img: liveStep3, alt: '이번 역 삼성, 삼성까지 1정거장 약 2분으로 표시된 안내 카드' },
+];
+---
+
+<Base
+  title={title}
+  description={description}
+  path="/"
+  jsonLd={[appJsonLd, faqJsonLd]}
+  rail
+  heroDark
+>
+  <LineRail slot="rail" />
+
+  <!-- ① 출발역 ─ 글자가 주인공인 첫 화면 -->
+  <Station id="start" name="출발역" dark class="hero">
+    <div class="hero-grid">
+      <div>
+        <h1 id="start-t" class="hero-title">내릴 역이<br />가까워지면<br />미리 알려드려요</h1>
+        <p class="lede hero-lede">
+          출발역과 도착역을 고르고 안내를 시작하세요. 이번 역은 잠금화면에서, 하차 알림은 한 정거장
+          전에 확인할 수 있어요.
+        </p>
+        <StoreCta />
+        <p class="fine hero-fine">무료 · iPhone iOS 17 이상 · 수도권 전철</p>
+      </div>
+
+      <!-- 잠금화면 조각 두 장은 원래 한 화면이라 위아래로 이어 붙였다 -->
+      <div class="lockscreen">
+        <Screen
+          src={lockClock}
+          alt="iPhone 잠금화면의 날짜와 시계"
+          sizes="(min-width: 900px) 420px, 88vw"
+          eager
+        />
+        <Screen
+          src={lockMoving}
+          alt="잠금화면에 이번 역 선릉과 강남에서 삼성까지 가는 중인 진행 상황이 표시된 모습"
+          sizes="(min-width: 900px) 420px, 88vw"
+          eager
+        />
+      </div>
+    </div>
+  </Station>
+
+  <!-- ② 잠금화면역 ─ 글 왼쪽 / 바뀌는 화면 오른쪽 -->
+  <Station id="lock" name="잠금화면역">
+    <div class="cols cols-5-7">
+      <div class="stack">
+        <h2 id="lock-t" class="title">앱을 다시 열지 않아도<br />이번 역이 보여요</h2>
+        <p class="lede">
+          만원 지하철에서도, 영상을 보는 중에도 잠금화면만 보면 돼요. 지원하는 iPhone에서는 다이내믹
+          아일랜드에도 나와요.
+        </p>
+      </div>
+      <ScreenPair
+        a={lockMoving}
+        b={lockArriving}
+        altA="잠금화면에 이번 역 선릉과 강남에서 삼성까지 가는 중인 진행 상황이 표시된 모습"
+        altB="잠금화면에 내릴 역 삼성이 표시되고 열차가 도착 지점에 닿은 모습"
+        labelA="가는 중 · 이번 역 선릉"
+        labelB="곧 도착 · 내릴 역 삼성"
+        sizes="(min-width: 900px) 56vw, 92vw"
+      />
+    </div>
+  </Station>
+
+  <!-- ③ 하차알림역 ─ 두 번의 알림을 두 장의 카드로 -->
+  <Station id="alert" name="하차알림역">
+    <div class="head-wide">
+      <h2 id="alert-t" class="title">한 정거장 전에 한 번,<br />도착 직전에 한 번</h2>
+      <p class="lede">
+        잠깐 눈을 붙여도 내릴 준비를 할 수 있게 알려드려요. 음성과 진동으로도 받을 수 있어요.
+      </p>
+    </div>
+
+    <ol class="steps2">
+      <li class="step2">
+        <p class="step2-h"><span class="num">1</span> 한 정거장 전 · 선릉</p>
+        <div class="step2-g">
+          <Screen
+            src={alertBefore}
+            alt="iPhone 화면에 삼성까지 약 2분, 1정거장, 이번 역 선릉 다음 삼성이 표시되고 아래에 2호선 실시간 열차 띠가 보이는 모습"
+            sizes="(min-width: 760px) 30vw, 60vw"
+          />
+          <Screen
+            src={alertBeforeWatch}
+            alt="Apple Watch 화면에 1정거장 뒤 삼성역 하차, 이번 역 선릉이 표시된 모습"
+            sizes="(min-width: 760px) 14vw, 28vw"
+            small
+          />
+        </div>
+      </li>
+      <li class="step2">
+        <p class="step2-h"><span class="num">2</span> 도착 직전 · 삼성</p>
+        <div class="step2-g">
+          <Screen
+            src={alertArrive}
+            alt="iPhone 화면에 삼성까지 약 2분, 이번 역 삼성이 표시되고 열차가 삼성역에 닿은 모습"
+            sizes="(min-width: 760px) 30vw, 60vw"
+          />
+          <Screen
+            src={alertArriveWatch}
+            alt="Apple Watch 화면에 삼성역에서 내리세요가 표시된 모습"
+            sizes="(min-width: 760px) 14vw, 28vw"
+            small
+          />
+        </div>
+      </li>
+    </ol>
+  </Station>
+
+  <!-- ④ 내열차역 ─ 제목 가운데, 화면은 넓게 한 장 -->
+  <Station id="mytrain" name="내열차역" class="center">
+    <div class="mid">
+      <h2 id="mytrain-t" class="title">어떤 열차를 탔는지<br />앱이 찾아요</h2>
+      <p class="lede mid-lede">
+        출발역에 도착하면 탈 수 있는 열차를 자동으로 찾아요. 놓친 것으로 확인되면 다음 열차를 다시
+        찾고, 원하는 열차를 직접 골라도 돼요.
+      </p>
+    </div>
+    <div class="wide-shot">
+      <ScreenPair
+        a={pickSearching}
+        b={pickSelected}
+        altA="2호선 실시간 열차 띠에 성수행 2001과 2003이 나란히 보이고, 출발역으로 이동 중이라는 안내가 표시된 모습"
+        altB="성수행 2001이 내 열차로 선택되어 초록색으로 강조된 모습"
+        labelA="탈 열차를 찾는 중"
+        labelB="내 열차 2001 선택됨"
+        sizes="(min-width: 900px) 760px, 92vw"
+      />
+    </div>
+  </Station>
+
+  <!-- ⑤ 환승역 ─ 여기서 초록이 주황으로 바뀐다 -->
+  <Station id="transfer" name="환승역">
+    <div class="head-wide">
+      <h2 id="transfer-t" class="title">갈아탈 열차까지<br />이어서 안내해요</h2>
+      <p class="lede">
+        환승 통로를 걷는 시간을 고려해서 다음 열차를 찾아요. 빠른 환승을 위한 승차 위치도 알려드려요.
+      </p>
+    </div>
+
+    <ol class="flow3">
+      <li>
+        <p class="flow-h">환승 전 · 2호선 강남 → 교대</p>
+        <Screen
+          src={transferBefore}
+          alt="2호선 실시간 열차 띠에서 내 열차 성수행 2001이 강남을 지나 교대로 향하고, 교대가 환승역으로 표시된 모습"
+          sizes="(min-width: 860px) 30vw, 92vw"
+        />
+      </li>
+      <li>
+        <p class="flow-h">갈아탈 열차 안내</p>
+        <Screen
+          src={transferCard}
+          alt="3호선 대화 방면 안내 카드에 고속터미널까지 약 7분, 1정거장, 이번 역 고속터미널이 표시된 모습"
+          sizes="(min-width: 860px) 30vw, 92vw"
+        />
+      </li>
+      <li>
+        <p class="flow-h">환승 후 · 3호선 교대 → 고속터미널</p>
+        <Screen
+          src={transferAfter}
+          alt="3호선 실시간 열차 띠에서 내 열차 대화행 3001이 교대를 지나 고속터미널로 향하는 모습"
+          sizes="(min-width: 860px) 30vw, 92vw"
+        />
+      </li>
+    </ol>
+
+    <p class="fine note">빠른 환승 위치는 공개된 자료가 있는 역과 방향에서만 표시돼요.</p>
+  </Station>
+
+  <!-- ⑥ 실시간역 ─ 띠 한 장 + 진행 카드 3장 -->
+  <Station id="live" name="실시간역">
+    <div class="cols cols-7-5 flip live-top">
+      <div>
+        <Screen
+          src={liveTrain}
+          alt="2호선 실시간 열차 띠에 내 열차 성수행 2001이 역삼과 선릉 사이에 있고 교대·강남·역삼·선릉·삼성이 차례로 표시된 모습"
+          sizes="(min-width: 900px) 54vw, 92vw"
+        />
+      </div>
+      <div class="stack">
+        <h2 id="live-t" class="title">내가 탄 열차는<br />지금 어디쯤?</h2>
+        <p class="lede">이번 역과 다음 역, 남은 정거장, 도착 예정 시각을 한눈에 볼 수 있어요.</p>
+      </div>
+    </div>
+
+    <ol class="live-steps">
+      {
+        liveSteps.map((s, i) => (
+          <li>
+            <Screen src={s.img} alt={s.alt} sizes="(min-width: 860px) 30vw, 92vw" />
+            {i < liveSteps.length - 1 && (
+              <span class="chev" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24">
+                  <path
+                    d="m5 9 7 7 7-7"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.4"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </span>
+            )}
+          </li>
+        ))
+      }
+    </ol>
+  </Station>
+
+  <!-- ⑦ 손목역 ─ 큰 화면 하나 + 작은 화면 둘 -->
+  <Station id="watch" name="손목역">
+    <div class="watch-grid">
+      <div class="stack">
+        <h2 id="watch-t" class="title">휴대폰을 꺼내기<br />어려울 땐 손목에서</h2>
+        <p class="lede">Apple Watch에서 이번 역과 남은 정거장, 하차 안내를 확인하세요.</p>
+      </div>
+      <div class="watch-main">
+        <Screen
+          src={watchMain}
+          alt="Apple Watch 화면에 강남에서 삼성으로 가는 중, 이번 역 선릉, 다음 역 삼성, 2정거장 약 5분이 표시된 모습"
+          sizes="(min-width: 900px) 28vw, 70vw"
+          small
+        />
+      </div>
+      <div class="watch-side">
+        <Screen
+          src={watchBefore}
+          alt="Apple Watch 화면에 1정거장 뒤 삼성역 하차가 표시된 모습"
+          caption="한 정거장 전"
+          sizes="(min-width: 900px) 17vw, 42vw"
+          small
+        />
+        <Screen
+          src={watchArrive}
+          alt="Apple Watch 화면에 삼성역에서 내리세요가 표시된 모습"
+          caption="도착 직전"
+          sizes="(min-width: 900px) 17vw, 42vw"
+          small
+        />
+      </div>
+    </div>
+  </Station>
+
+  <!-- ⑧ 출퇴근역 ─ 벤토 그리드 -->
+  <Station id="commute" name="출퇴근역">
+    <div class="head-wide">
+      <h2 id="commute-t" class="title">매일 타는 길은<br />저장해 두세요</h2>
+    </div>
+
+    <ul class="bento">
+      <li class="b b-1">
+        <h3>즐겨찾기 경로로 바로 안내 시작</h3>
+        <p>자주 가는 길을 저장해 두면 다음부터는 누르자마자 안내가 시작돼요. 최근 검색도 남아요.</p>
+      </li>
+      <li class="b b-2">
+        <h3>요일별 출발 알림</h3>
+        <p>역까지 걷는 시간을 고려해서 나갈 때를 알려드려요.</p>
+      </li>
+      <li class="b b-3">
+        <h3>초성으로 역 찾기</h3>
+        <ChosungDemo />
+      </li>
+      <li class="b b-4">
+        <h3>최소 시간 · 최소 환승</h3>
+        <p>두 경로를 비교하고, 막차를 탈 수 있는지도 알려드려요.</p>
+      </li>
+      <li class="b b-5">
+        <h3>내 주변 역 찾기</h3>
+        <p>지금 위치에서 가까운 역을 바로 띄워요.</p>
+      </li>
+      <li class="b b-6">
+        <h3>인터넷 없이도</h3>
+        <p>노선도와 기본 경로 검색은 신호가 없는 구간에서도 열려요.</p>
+      </li>
+    </ul>
+  </Station>
+
+  <!-- ⑨ 자주 묻는 질문 -->
+  <Station id="faq" name="궁금한역">
+    <div class="cols cols-5-7 faq-grid">
+      <div class="stack">
+        <h2 id="faq-t" class="title">자주 묻는 질문</h2>
+        <p class="lede">더 궁금한 점은 <a href="/support/">고객지원</a>에서 물어보세요.</p>
+      </div>
+      <FaqList openFirst />
+    </div>
+  </Station>
+
+  <!-- ⑩ 종점 -->
+  <Station id="end" name="종점" dark class="last">
+    <h2 id="end-t" class="title">다음 출근길부터<br />같이 타요</h2>
+    <StoreCta variant="badge" qr />
+  </Station>
+</Base>
+
+<style>
+  /* .hero / .last / .center 는 Station 컴포넌트가 그리는 요소라 전역 선택자로 지정한다 */
+
+  /* ── ① 출발역 ─────────────────────────────── */
+  :global(.station.hero) { padding-block: clamp(20px, 4vw, 44px) clamp(64px, 10vw, 128px); }
+  :global(.station.hero .eyebrow) { color: var(--mint); }
+
+  .hero-grid { display: grid; gap: clamp(38px, 6vw, 56px); align-items: center; }
+  @media (min-width: 900px) {
+    .hero-grid {
+      grid-template-columns: minmax(0, 1fr) minmax(300px, 420px);
+      gap: clamp(48px, 5vw, 80px);
+    }
+  }
+  .hero-title {
+    font-size: clamp(44px, 12vw, 112px);
+    line-height: 1.1;
+    letter-spacing: -0.035em;
+    margin-block: 14px 22px;
+  }
+  @media (min-width: 1024px) {
+    .hero-title { font-size: clamp(60px, 5.4vw, 92px); }
+  }
+  .hero-lede { margin-block-end: 30px; max-width: 40ch; }
+  .hero-fine { margin-block-start: 16px; }
+  .lockscreen { display: grid; gap: 14px; }
+
+  /* ── 구간 공통 ─────────────────────────────── */
+  .head-wide { max-width: 44ch; margin-block-end: clamp(32px, 5vw, 56px); }
+  .head-wide .lede { margin-block-start: 14px; }
+
+  :global(.station.center) { text-align: center; }
+  .mid { max-width: 46ch; margin-inline: auto; margin-block-end: clamp(32px, 5vw, 52px); }
+  .mid-lede { margin-inline: auto; }
+  .wide-shot { max-width: 760px; margin-inline: auto; text-align: start; }
+
+  /* ── ③ 하차알림역 ─────────────────────────── */
+  .steps2 { display: grid; gap: clamp(32px, 5vw, 48px); }
+  @media (min-width: 760px) {
+    .steps2 { grid-template-columns: 1fr 1fr; }
+  }
+  .step2-h {
+    display: flex; align-items: center; gap: 10px;
+    font-weight: 700; font-size: 16px; margin-block-end: 16px;
+  }
+  .num {
+    display: inline-grid; place-items: center;
+    width: 26px; height: 26px; border-radius: 50%;
+    background: var(--chip-bg); color: var(--chip-ink); font-size: 14px;
+  }
+  .step2-g {
+    display: grid;
+    grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+    gap: 14px;
+    align-items: center;
+  }
+  @media (min-width: 760px) {
+    .step2-g { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: start; }
+  }
+
+  /* ── ⑤ 환승역 ─────────────────────────────── */
+  .flow3 { display: grid; gap: clamp(22px, 4vw, 30px); align-items: start; }
+  @media (min-width: 860px) {
+    .flow3 { grid-template-columns: repeat(3, 1fr); }
+  }
+  .flow-h { font-size: 14.5px; font-weight: 600; color: var(--sub); margin-block-end: 12px; }
+  .note { margin-block-start: 22px; }
+
+  /* ── ⑥ 실시간역 ───────────────────────────── */
+  .live-top { margin-block-end: clamp(34px, 5vw, 56px); }
+  .live-steps { display: grid; gap: 14px; }
+  .live-steps li { position: relative; }
+  @media (min-width: 860px) {
+    .live-steps { grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  }
+  .chev {
+    display: grid; place-items: center;
+    color: color-mix(in srgb, var(--line) 70%, var(--sub));
+    margin-block-start: 8px;
+  }
+  @media (min-width: 860px) {
+    .chev {
+      position: absolute;
+      inset-block-start: 50%;
+      inset-inline-end: -19px;
+      margin: 0;
+      translate: 0 -50%;
+      rotate: -90deg;
+    }
+  }
+
+  /* ── ⑦ 손목역 ─────────────────────────────── */
+  .watch-grid { display: grid; gap: clamp(26px, 4vw, 40px); align-items: center; }
+  /* 손목 화면이라 휴대폰 폭을 다 채우면 어색하다 */
+  .watch-main { max-width: 260px; }
+  .watch-side { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 420px; }
+  @media (min-width: 900px) {
+    .watch-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 0.7fr) minmax(0, 0.62fr); }
+    .watch-main { max-width: 300px; }
+    .watch-side { grid-template-columns: 1fr; max-width: 210px; }
+  }
+
+  /* ── ⑧ 출퇴근역: 벤토 그리드 ───────────────── */
+  .bento { display: grid; gap: 14px; }
+  .b {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-s);
+    padding: clamp(22px, 3.6vw, 32px);
+    display: grid;
+    gap: 10px;
+    align-content: start;
+  }
+  .b h3 { font-size: clamp(19px, 2.4vw, 23px); font-weight: 800; }
+  .b p { color: var(--sub); font-size: 16px; }
+  .b-3 { background: var(--chip-bg); box-shadow: none; }
+  .b-3 h3 { color: var(--chip-ink); }
+
+  /* 휴대폰에서는 중요한 순서대로 한 줄로 쌓인다(문서 순서 그대로) */
+  @media (min-width: 720px) {
+    .bento { grid-template-columns: repeat(6, 1fr); }
+    .b-1, .b-2 { grid-column: span 3; }
+    .b-3 { grid-column: span 6; }
+    .b-4, .b-5, .b-6 { grid-column: span 2; }
+  }
+  @media (min-width: 1100px) {
+    .b-1 { grid-column: span 4; }
+    .b-2 { grid-column: span 2; }
+    .b-3, .b-4 { grid-column: span 3; }
+    .b-5, .b-6 { grid-column: span 3; }
+  }
+
+  /* ── ⑨ 자주 묻는 질문 ─────────────────────── */
+  .faq-grid { align-items: start; }
+
+  /* ── ⑩ 종점 ───────────────────────────────── */
+  :global(.station.last .title) { max-width: 16ch; }
+  :global(.station.last .cta) { margin-block-start: 30px; }
+</style>

@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import Train from '../components/Train.astro';
+---
+
+<Base
+  title="이 역에는 서지 않아요 · 이번역 어디야?"
+  description="주소가 바뀌었거나 없는 페이지예요."
+  noIndex
+>
+  <section class="station nf">
+    <div class="shell nf-in">
+      <div class="nf-art" aria-hidden="true">
+        <span class="nf-line"></span>
+        <Train width={120} />
+      </div>
+      <h1 class="title">이 역에는 서지 않아요</h1>
+      <p class="lede">주소가 바뀌었거나 없는 페이지예요.</p>
+      <a class="btn btn-primary" href="/">첫 페이지로</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf { padding-block: clamp(64px, 12vw, 140px); }
+  .nf-in { display: grid; gap: 18px; justify-items: start; max-width: 36ch; }
+  .nf .title { font-size: clamp(30px, 7vw, 54px); }
+  .nf .btn { margin-block-start: 10px; }
+
+  .nf-art { position: relative; padding-block-end: 18px; }
+  .nf-line {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-start: -4px;
+    width: 180px;
+    height: 4px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--line) 28%, transparent);
+  }
+</style>

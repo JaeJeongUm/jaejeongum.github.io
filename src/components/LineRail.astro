@@ -1,0 +1,328 @@
+---
+import { STATIONS, TRANSFER_INDEX } from '../content/stations';
+import Train from './Train.astro';
+---
+
+<nav class="rail" id="rail" aria-label="이 페이지의 노선" data-transfer={TRANSFER_INDEX}>
+  <!-- 모바일: 화면 위 얇은 띠 -->
+  <div class="rail-bar">
+    <p class="rail-now">
+      <span class="tag">이번 역</span>
+      <b class="nm-now" id="rail-now">{STATIONS[0].name}</b>
+    </p>
+    <div class="rail-track">
+      <span class="line" aria-hidden="true"></span>
+      <span class="fill fill-x" aria-hidden="true"></span>
+      <span class="rail-train train-x" id="rail-train-x"><Train width={38} /></span>
+    </div>
+    <p class="rail-next">
+      <span class="tag tag-next" id="rail-next-tag">다음</span>
+      <b class="nm-next" id="rail-next">{STATIONS[1].name}</b>
+    </p>
+  </div>
+
+  <!-- 데스크톱: 왼쪽 세로 노선 -->
+  <div class="rail-side">
+    <div class="rail-side-inner">
+      <span class="line line-y" aria-hidden="true"></span>
+      <span class="fill fill-y" aria-hidden="true"></span>
+      <span class="rail-train train-y" id="rail-train-y"><Train width={46} /></span>
+      <ol class="rail-stops">
+        {
+          STATIONS.map((s, i) => (
+            <li class="rail-stop" data-i={i} style={`--at:${(i / (STATIONS.length - 1)) * 100}%`}>
+              <a href={`#${s.id}`}>
+                <span class="dot" aria-hidden="true" />
+                <span class="nm">{s.name}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+</nav>
+
+<style>
+  .rail { --pad: 19px; }
+
+  /* ── 모바일 띠 (높이 56px) ───────────────────── */
+  .rail-bar {
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline: 0;
+    z-index: 40;
+    height: var(--rail-h);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-inline: 14px;
+    /* 뒤가 비쳐도 글자 대비가 유지되도록 불투명도를 높게 잡았다 */
+    background: color-mix(in srgb, var(--paper) 94%, transparent);
+    border-block-end: 1px solid var(--hair);
+  }
+  @supports (backdrop-filter: blur(1px)) {
+    .rail-bar {
+      background: color-mix(in srgb, var(--paper) 87%, transparent);
+      backdrop-filter: blur(18px) saturate(1.4);
+    }
+  }
+
+  .rail-now,
+  .rail-next { display: flex; align-items: baseline; gap: 5px; flex: 0 0 auto; max-width: 37%; }
+  .rail-next { justify-content: flex-end; }
+
+  .tag {
+    font-size: 10.5px; font-weight: 700; letter-spacing: 0.02em; white-space: nowrap;
+    color: var(--chip-ink); background: var(--chip-bg);
+    border-radius: 999px; padding: 2px 7px;
+    transition: background-color 400ms ease;
+  }
+  .tag-next { background: transparent; color: var(--sub); padding-inline: 0; }
+
+  .nm-now, .nm-next {
+    font-family: 'Jua', 'Pretendard', sans-serif; font-weight: 400; font-size: 15px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .nm-next { color: var(--sub); font-size: 14px; }
+
+  /* 역 이름이 바뀔 때만 안내판처럼 한 번 넘어간다 */
+  .nm-now { display: inline-block; transform-origin: 50% 0; }
+  .nm-now[data-flip] { animation: ns-flip 360ms cubic-bezier(0.2, 0.85, 0.25, 1); }
+  @keyframes ns-flip {
+    0% { transform: translateY(0.55em) rotateX(-72deg); opacity: 0; }
+    60% { opacity: 1; }
+    100% { transform: none; opacity: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .nm-now[data-flip] { animation: none; }
+  }
+
+  .rail-track {
+    position: relative; flex: 1 1 auto; min-width: 44px;
+    height: var(--rail-h); margin-inline: var(--pad);
+  }
+
+  .line, .fill-x {
+    position: absolute; inset-block-start: 50%; inset-inline: calc(var(--pad) * -1);
+    height: 4px; translate: 0 -50%; border-radius: 999px;
+  }
+  .line { background: color-mix(in srgb, var(--line) 25%, transparent); }
+  .fill { background: var(--line); transition: background-color 400ms ease; }
+  .fill-x { transform-origin: left center; scale: var(--sx, 0) 1; }
+
+  .rail-train {
+    position: absolute; line-height: 0; z-index: 2;
+    --train-body: var(--line);
+  }
+  .train-x { inset-block-start: 50%; inset-inline-start: 0; translate: -50% -50%; }
+
+  /* ── 데스크톱 세로 노선 ─────────────────────── */
+  .rail-side { display: none; }
+
+  @media (min-width: 1024px) {
+    .rail-bar { display: none; }
+
+    .rail-side {
+      display: block; position: fixed; inset-block-start: 0; inset-inline-start: 0;
+      z-index: 40; width: 208px; height: 100dvh;
+    }
+    .rail-side-inner { position: absolute; inset-block: 92px; inset-inline-start: 0; width: 100%; }
+
+    .line-y, .fill-y {
+      position: absolute; inset-inline-start: 46px; inset-block: 0;
+      width: 4px; translate: -50% 0; border-radius: 999px; height: auto;
+    }
+    .line-y { background: color-mix(in srgb, var(--line) 22%, transparent); }
+    .fill-y { transform-origin: center top; scale: 1 var(--sy, 0); }
+
+    .train-y { inset-inline-start: 46px; inset-block-start: 0; translate: -50% -50%; rotate: 90deg; }
+
+    .rail-stops { position: relative; height: 100%; margin: 0; }
+    .rail-stop {
+      position: absolute; inset-inline-start: 0; inset-block-start: var(--at);
+      translate: 0 -50%; width: 100%;
+    }
+    .rail-stop a {
+      display: flex; align-items: center; gap: 12px;
+      padding: 7px 12px 7px 72px;
+      border-radius: 999px; text-decoration: none; color: var(--sub);
+      font-family: 'Jua', 'Pretendard', sans-serif; font-size: 14px;
+      transition: color 160ms ease, background-color 160ms ease;
+    }
+    .rail-stop a:hover { background: color-mix(in srgb, var(--line) 13%, transparent); color: var(--ink); }
+    .dot {
+      position: absolute; inset-inline-start: 46px; inset-block-start: 50%;
+      translate: -50% -50%;
+      width: 13px; height: 13px; border-radius: 50%; background: var(--paper);
+      box-shadow: inset 0 0 0 3.5px color-mix(in srgb, var(--line) 40%, transparent);
+      transition: box-shadow 220ms ease, scale 220ms ease;
+    }
+    .rail-stop[data-done] .dot { box-shadow: inset 0 0 0 3.5px var(--line); }
+    .rail-stop[aria-current='true'] a { color: var(--ink); }
+    .rail-stop[aria-current='true'] .dot { box-shadow: inset 0 0 0 6.5px var(--line); scale: 1.25; }
+  }
+
+  /* ── 스크롤 구동 애니메이션 (지원 브라우저) ──── */
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .fill-x, .fill-y, .train-y {
+        animation-timeline: scroll(root block);
+        animation-fill-mode: both;
+        animation-timing-function: linear;
+        /* Firefox 는 duration 이 0 이면 움직이지 않는다 */
+        animation-duration: 1ms;
+      }
+      .train-x {
+        animation-timeline: scroll(root block);
+        animation-fill-mode: both;
+        animation-timing-function: linear;
+        animation-duration: 1ms;
+      }
+      .fill-x { animation-name: ns-grow-x; }
+      .fill-y { animation-name: ns-grow-y; }
+      .train-y { animation-name: ns-ride-y; }
+      /* train-x 의 ns-ride-x 는 구간 경계에 맞춘 톱니라 측정 뒤 스크립트가 만든다 */
+    }
+  }
+  @keyframes ns-grow-x { from { scale: 0 1; } to { scale: 1 1; } }
+  @keyframes ns-grow-y { from { scale: 1 0; } to { scale: 1 1; } }
+  @keyframes ns-ride-y { from { inset-block-start: 0%; } to { inset-block-start: 100%; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fill, .dot, .tag { transition: none; }
+  }
+</style>
+
+<script>
+  import { STATIONS } from '../content/stations';
+
+  const rail = document.getElementById('rail');
+  if (rail) {
+    const root = document.documentElement;
+    const sections = STATIONS.map((s) => document.getElementById(s.id)).filter(
+      (el): el is HTMLElement => !!el
+    );
+    const stops = [...rail.querySelectorAll<HTMLElement>('.rail-stop')];
+    const nowEl = document.getElementById('rail-now');
+    const nextEl = document.getElementById('rail-next');
+    const nextTag = document.getElementById('rail-next-tag');
+    const trainX = document.getElementById('rail-train-x');
+    const trainY = document.getElementById('rail-train-y');
+    const fillX = rail.querySelector<HTMLElement>('.fill-x');
+    const fillY = rail.querySelector<HTMLElement>('.fill-y');
+    const transferAt = Number(rail.dataset.transfer ?? 99);
+
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    const canAnimate = () =>
+      CSS.supports('animation-timeline: scroll()') && !reduce.matches && sections.length > 1;
+
+    let bounds: number[] = [];
+    let last = -1;
+
+    const maxScroll = () =>
+      Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+
+    /** 각 구간이 "이번 역"이 되는 스크롤 지점을 전체 진행률로 환산한다 */
+    function measure() {
+      const max = maxScroll();
+      const thr = window.innerHeight * 0.35;
+      bounds = sections.map((el) => {
+        const top = el.getBoundingClientRect().top + window.scrollY - thr;
+        return Math.min(1, Math.max(0, top / max));
+      });
+      bounds[0] = 0;
+      // 역 점을 각 구간이 실제로 시작하는 위치에 맞춘다
+      stops.forEach((st, i) => st.style.setProperty('--at', `${(bounds[i] ?? 0) * 100}%`));
+      writeKeyframes();
+      last = -1;
+    }
+
+    /** 모바일 띠의 열차는 역마다 왼쪽에서 다시 출발한다 (톱니 키프레임) */
+    function writeKeyframes() {
+      document.getElementById('ns-kf')?.remove();
+      if (!trainX) return;
+      if (!canAnimate()) {
+        // 스크롤 구동 애니메이션을 쓸 수 없으면 CSS 애니메이션을 끄고
+        // 아래 paint() 가 역 단위로 위치를 직접 정한다.
+        for (const el of [trainX, trainY, fillX, fillY]) {
+          if (el) el.style.animationName = 'none';
+        }
+        return;
+      }
+      for (const el of [trainY, fillX, fillY]) {
+        if (el) el.style.animationName = '';
+      }
+      const steps = ['0%{inset-inline-start:0%}'];
+      for (let i = 1; i < bounds.length; i++) {
+        const at = bounds[i] * 100;
+        if (at <= 0.02 || at >= 99.98) continue;
+        steps.push(`${(at - 0.01).toFixed(3)}%{inset-inline-start:100%}`);
+        steps.push(`${at.toFixed(3)}%{inset-inline-start:0%}`);
+      }
+      steps.push('100%{inset-inline-start:100%}');
+      const el = document.createElement('style');
+      el.id = 'ns-kf';
+      el.textContent = '@keyframes ns-ride-x{' + steps.join('') + '}';
+      document.head.append(el);
+      trainX.style.animationName = 'ns-ride-x';
+    }
+
+    function paint() {
+      const p = Math.min(1, Math.max(0, window.scrollY / maxScroll()));
+      let i = 0;
+      for (let k = 0; k < bounds.length; k++) if (p >= bounds[k] - 1e-6) i = k;
+
+      if (!canAnimate()) {
+        // 미지원 브라우저와 동작 줄이기: 열차가 역 단위로 건너뛴다
+        const step = bounds.length > 1 ? i / (bounds.length - 1) : 0;
+        if (trainX) trainX.style.insetInlineStart = `${step * 100}%`;
+        if (trainY) trainY.style.insetBlockStart = `${(bounds[i] ?? 0) * 100}%`;
+        if (fillX) fillX.style.scale = `${step} 1`;
+        if (fillY) fillY.style.scale = `1 ${bounds[i] ?? 0}`;
+      }
+
+      if (i === last) return;
+      last = i;
+
+      const cur = STATIONS[i];
+      const nxt = STATIONS[i + 1];
+      if (nowEl && cur && nowEl.textContent !== cur.name) {
+        nowEl.textContent = cur.name;
+        // 애니메이션을 다시 태우려면 한 번 떼었다 붙여야 한다
+        nowEl.removeAttribute('data-flip');
+        void nowEl.offsetWidth;
+        nowEl.setAttribute('data-flip', '');
+      }
+      if (nextEl) nextEl.textContent = nxt ? nxt.name : '도착';
+      if (nextTag) nextTag.textContent = nxt ? '다음' : '';
+      root.dataset.line = i >= transferAt ? '3' : '2';
+      stops.forEach((st, k) => {
+        st.toggleAttribute('data-done', k <= i);
+        if (k === i) st.setAttribute('aria-current', 'true');
+        else st.removeAttribute('aria-current');
+      });
+    }
+
+    let queued = false;
+    const onScroll = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => {
+        queued = false;
+        paint();
+      });
+    };
+
+    const remeasure = () => {
+      measure();
+      paint();
+    };
+
+    remeasure();
+    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('resize', remeasure);
+    addEventListener('load', remeasure);
+    reduce.addEventListener('change', remeasure);
+  }
+</script>

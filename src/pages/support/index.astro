@@ -1,0 +1,107 @@
+---
+import Base from '../../layouts/Base.astro';
+import FaqList from '../../components/FaqList.astro';
+import { faqJsonLd } from '../../content/faq';
+import { CONTACT_EMAIL, hasEmail, ISSUES_URL, APP_STORE_URL } from '../../site.config';
+
+const description =
+  '「이번역 어디야?」 사용 중 생긴 문제나 기능 제안을 보내는 곳이에요. 자주 묻는 질문도 함께 모았어요.';
+---
+
+<Base
+  title="고객지원 · 이번역 어디야?"
+  description={description}
+  path="/support/"
+  jsonLd={faqJsonLd}
+>
+  <article class="station doc">
+    <div class="shell">
+      <p class="eyebrow">고객지원</p>
+      <h1 class="title">무엇을 도와드릴까요?</h1>
+      <p class="lede">
+        지하철에서 지금 어디쯤인지, 언제 내려야 하는지 알려주는 iPhone 앱이에요. 오류 신고, 기능
+        제안, 이용 문의를 보내 주세요.
+      </p>
+
+      <!-- 문의하기 -->
+      <section class="block" aria-labelledby="ask">
+        <h2 id="ask">문의하기</h2>
+        <div class="ways">
+          {
+            hasEmail && (
+              <a class="btn btn-primary" href={`mailto:${CONTACT_EMAIL}`}>
+                이메일로 문의하기
+              </a>
+            )
+          }
+          <a class="btn btn-ghost" href={`${ISSUES_URL}/new`} rel="noopener">문의 게시판에 남기기</a>
+        </div>
+        <p class="fine way-note">
+          문의 게시판은 GitHub 계정이 필요하고, 남긴 글은 누구나 볼 수 있어요.
+        </p>
+        <p class="tip">
+          문의할 때 iPhone 기종, iOS 버전, 출발역·도착역, 시각을 알려 주시면 빨리 확인할 수 있어요.
+          이름이나 연락처는 적지 마세요.
+        </p>
+      </section>
+
+      <!-- 자주 묻는 질문 -->
+      <section class="block" aria-labelledby="faq-h">
+        <h2 id="faq-h">자주 묻는 질문</h2>
+        <FaqList />
+      </section>
+
+      <!-- 앱 정보 -->
+      <section class="block" aria-labelledby="about">
+        <h2 id="about">앱 정보</h2>
+        <dl class="meta">
+          <div><dt>이름</dt><dd>이번역 어디야?</dd></div>
+          <div><dt>지원 기기</dt><dd>iPhone (iOS 17.0 이상), Apple Watch</dd></div>
+          <div><dt>가격</dt><dd>무료</dd></div>
+          <div><dt>지역</dt><dd>수도권 전철 지원 노선</dd></div>
+          <div>
+            <dt>App Store</dt>
+            <dd><a href={APP_STORE_URL} rel="noopener">앱 페이지 열기</a></dd>
+          </div>
+          <div>
+            <dt>개인정보</dt>
+            <dd><a href="/privacy/">개인정보처리방침</a></dd>
+          </div>
+        </dl>
+      </section>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .doc { --shell: 920px; padding-block: clamp(40px, 7vw, 80px) clamp(56px, 9vw, 104px); }
+  .title { font-size: clamp(30px, 5.4vw, 50px); }
+  .lede { margin-block-end: clamp(34px, 5vw, 48px); }
+
+  .block { margin-block-start: clamp(40px, 6vw, 68px); }
+  .block h2 { font-size: clamp(21px, 2.8vw, 27px); margin-block-end: 18px; }
+
+  .ways { display: flex; flex-wrap: wrap; gap: 12px; }
+  .way-note { margin-block-start: 12px; }
+
+  .tip {
+    margin-block-start: 20px;
+    padding: 16px 18px;
+    background: var(--chip-bg);
+    color: var(--chip-ink);
+    border-radius: var(--radius-sm);
+    font-size: 15.5px;
+    max-width: 60ch;
+  }
+
+  .meta { display: grid; gap: 0; max-width: 620px; margin: 0; }
+  .meta > div {
+    display: grid;
+    grid-template-columns: 7.5em 1fr;
+    gap: 14px;
+    padding-block: 12px;
+    border-block-end: 1px solid var(--hair);
+  }
+  .meta dt { color: var(--sub); font-size: 15.5px; }
+  .meta dd { margin: 0; font-weight: 600; font-size: 15.5px; }
+</style>

@@ -1,0 +1,42 @@
+---
+import {
+  INSTAGRAM_URL,
+  DATA_SOURCES,
+  APPLE_TRADEMARK_NOTICE,
+  COPYRIGHT,
+} from '../site.config';
+---
+
+<footer class="ft">
+  <div class="shell">
+    <nav class="ft-nav" aria-label="사이트 안내">
+      <a href="/privacy/">개인정보처리방침</a>
+      <a href="/support/">고객지원</a>
+      {INSTAGRAM_URL && <a href={INSTAGRAM_URL} rel="noopener">인스타그램</a>}
+    </nav>
+
+    <p class="fine ft-src">{DATA_SOURCES.join(' · ')}</p>
+    <p class="fine ft-tm">{APPLE_TRADEMARK_NOTICE}</p>
+    <p class="fine ft-cr">{COPYRIGHT}</p>
+  </div>
+</footer>
+
+<style>
+  .ft {
+    padding-block: clamp(44px, 7vw, 72px) clamp(40px, 6vw, 64px);
+    border-block-start: 1px solid var(--hair);
+    background: var(--paper);
+  }
+  .ft-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 22px;
+    margin-block-end: 24px;
+  }
+  .ft-nav a { color: var(--ink); font-weight: 600; text-decoration: none; font-size: 16px; }
+  .ft-nav a:hover { text-decoration: underline; }
+
+  .ft-src, .ft-tm { max-width: 72ch; }
+  .ft-tm { margin-block-start: 10px; }
+  .ft-cr { margin-block-start: 18px; }
+</style>

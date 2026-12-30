@@ -1,0 +1,94 @@
+---
+import { FAQ } from '../content/faq';
+
+interface Props {
+  /** 첫 항목을 펼쳐 둘지 */
+  openFirst?: boolean;
+}
+const { openFirst = false } = Astro.props;
+---
+
+<div class="faq">
+  {
+    FAQ.map((f, i) => (
+      <details class="q" open={openFirst && i === 0}>
+        <summary>
+          <span class="q-t">{f.q}</span>
+          <span class="q-i" aria-hidden="true" />
+        </summary>
+        <p class="q-a">{f.a}</p>
+      </details>
+    ))
+  }
+</div>
+
+<style>
+  .faq { display: grid; gap: 10px; max-width: 760px; }
+
+  .q {
+    background: var(--card);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-s);
+    overflow: hidden;
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 19px 20px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 17px;
+    list-style: none;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary:hover { background: color-mix(in srgb, var(--line) 7%, var(--card)); }
+
+  .q-t { flex: 1; }
+
+  .q-i {
+    flex: 0 0 auto;
+    width: 15px;
+    height: 15px;
+    position: relative;
+  }
+  .q-i::before,
+  .q-i::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 0;
+    width: 15px;
+    height: 2.5px;
+    border-radius: 2px;
+    background: var(--teal);
+    translate: 0 -50%;
+    transition: rotate 220ms ease, opacity 220ms ease;
+  }
+  .q-i::after { rotate: 90deg; }
+  .q[open] .q-i::after { rotate: 0deg; opacity: 0; }
+
+  .q-a {
+    padding: 0 20px 20px;
+    color: var(--sub);
+    max-width: 62ch;
+  }
+
+  /* 열고 닫을 때 손끝에 반응하는 작은 움직임 */
+  @supports (interpolate-size: allow-keywords) {
+    @media (prefers-reduced-motion: no-preference) {
+      .q::details-content {
+        block-size: 0;
+        overflow: hidden;
+        transition: block-size 260ms ease, content-visibility 260ms allow-discrete;
+      }
+      .q[open]::details-content { block-size: auto; }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .q-i::before, .q-i::after { transition: none; }
+  }
+</style>

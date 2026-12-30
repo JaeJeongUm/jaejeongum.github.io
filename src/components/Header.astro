@@ -1,0 +1,64 @@
+---
+import { APP_NAME, APP_STORE_URL } from '../site.config';
+
+interface Props {
+  /** 바로 아래 구간이 어두울 때 머리말도 같은 어두운 바탕으로 이어 붙인다 */
+  onDark?: boolean;
+}
+const { onDark = false } = Astro.props;
+---
+
+<header class={`hd ${onDark ? 'on-dark' : ''}`}>
+  <div class="shell hd-in">
+    <a class="hd-home" href="/">
+      <img src="/icon-192.png" width="34" height="34" alt="" decoding="async" />
+      <span>{APP_NAME}</span>
+    </a>
+    <nav class="hd-nav" aria-label="바로가기">
+      <a href="/#faq">자주 묻는 질문</a>
+      <a class="hd-get" href={APP_STORE_URL} rel="noopener">앱 받기</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .hd { padding-block: 16px; position: relative; z-index: 10; }
+
+  /* 첫 화면이 어두운 페이지에서는 머리말이 그 어둠의 일부가 된다 */
+  .on-dark {
+    background: var(--night);
+    --ink: #f0eee9;
+    --sub: #a7b8b9;
+    color: var(--ink);
+    padding-block: 18px 6px;
+  }
+  .hd-in { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+
+  .hd-home {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--ink);
+    font-weight: 700;
+    font-size: 16px;
+  }
+  .hd-home img { border-radius: 9px; }
+
+  .hd-nav { display: flex; align-items: center; gap: clamp(12px, 3vw, 22px); }
+  .hd-nav a { color: var(--sub); text-decoration: none; font-size: 15px; font-weight: 600; }
+  .hd-nav a:hover { color: var(--ink); text-decoration: underline; }
+
+  .hd-get {
+    color: var(--chip-ink) !important;
+    background: var(--chip-bg);
+    padding: 8px 16px;
+    border-radius: 999px;
+    transition: background-color 180ms ease;
+  }
+  .hd-get:hover { background: color-mix(in srgb, var(--line) 26%, var(--chip-bg)); text-decoration: none; }
+
+  @media (max-width: 359px) {
+    .hd-nav a:not(.hd-get) { display: none; }
+  }
+</style>

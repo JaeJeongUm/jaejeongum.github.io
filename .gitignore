@@ -1,0 +1,24 @@
+node_modules/
+dist/
+.astro/
+.vercel/
+.DS_Store
+*.log
+
+# 원본 스토어 이미지와 수동 추가 이미지는 배포물에 넣지 않는다
+assets/raw/*.png
+assets/raw/*.jpg
+assets/raw/manual/*
+!assets/raw/manual/.gitkeep
+
+# 검수용 중간 산출물
+assets/contact-sheet.png
+assets/shots/
+assets/lh/
+assets/_*
+
+# 글꼴 원본(수 MB). 필요하면 npm run fonts 가 다시 받는다.
+assets/fonts/
+
+# public/ 아래 생성물(og.png, qr, 파비콘, app-ads.txt, 글꼴 subset)은
+# 브라우저나 네트워크 없이 배포할 수 있도록 저장소에 함께 넣는다.

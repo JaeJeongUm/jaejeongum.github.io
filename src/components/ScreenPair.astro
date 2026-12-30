@@ -1,0 +1,194 @@
+---
+import { Picture } from 'astro:assets';
+
+interface Props {
+  a: ImageMetadata;
+  b: ImageMetadata;
+  altA: string;
+  altB: string;
+  labelA: string;
+  labelB: string;
+  sizes?: string;
+  eager?: boolean;
+  /** 자바스크립트가 켜졌을 때 가로로 나란히 둘지(기본은 세로) */
+  wide?: boolean;
+}
+
+const {
+  a,
+  b,
+  altA,
+  altB,
+  labelA,
+  labelB,
+  sizes = '(min-width: 900px) 48vw, 92vw',
+  eager = false,
+  wide = false,
+} = Astro.props;
+
+const widths = (src: ImageMetadata) =>
+  [...new Set([380, 560, 780, src.width])].filter((w) => w <= src.width).sort((x, y) => x - y);
+---
+
+{/* 기본(자바스크립트 꺼짐·동작 줄이기)은 두 화면을 나란히 보여 준다.
+    스크립트가 준비되면 한 자리에서 부드럽게 바뀌는 방식으로 바꾼다. */}
+<div class={`pair ${wide ? 'pair-wide' : ''}`} data-pair>
+  <figure class="slide" data-slide="0" aria-hidden="false">
+    <div class="screen">
+      <Picture
+        src={a}
+        alt={altA}
+        formats={['avif', 'webp']}
+        fallbackFormat="png"
+        widths={widths(a)}
+        sizes={sizes}
+        loading={eager ? 'eager' : 'lazy'}
+        decoding={eager ? 'sync' : 'async'}
+        fetchpriority={eager ? 'high' : 'auto'}
+      />
+    </div>
+    <figcaption class="cap">{labelA}</figcaption>
+  </figure>
+
+  <figure class="slide" data-slide="1" aria-hidden="false">
+    <div class="screen">
+      <Picture
+        src={b}
+        alt={altB}
+        formats={['avif', 'webp']}
+        fallbackFormat="png"
+        widths={widths(b)}
+        sizes={sizes}
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+    <figcaption class="cap">{labelB}</figcaption>
+  </figure>
+
+  <div class="pair-ctl" hidden>
+    <button type="button" class="pair-btn" data-go="-1" aria-label="이전 화면 보기">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"
+        ><path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" stroke-width="2.4"
+          stroke-linecap="round" stroke-linejoin="round"></path></svg
+      >
+    </button>
+    <p class="pair-step" aria-live="polite">{labelA}</p>
+    <button type="button" class="pair-btn" data-go="1" aria-label="다음 화면 보기">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"
+        ><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4"
+          stroke-linecap="round" stroke-linejoin="round"></path></svg
+      >
+    </button>
+  </div>
+</div>
+
+<style>
+  /* 기본: 두 화면이 그냥 나란히 */
+  .pair { display: grid; gap: 18px; }
+  @media (min-width: 900px) {
+    .pair-wide { grid-template-columns: 1fr 1fr; align-items: start; }
+  }
+  .slide { margin: 0; }
+
+  /* 스크립트가 준비된 뒤: 한 자리에서 바뀌는 방식 */
+  .pair[data-ready] { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  .pair[data-ready] .slide {
+    grid-area: 1 / 1;
+    opacity: 0;
+    transition: opacity 520ms ease;
+  }
+  .pair[data-ready] .slide[data-on] { opacity: 1; }
+  .pair[data-ready] .slide .cap { display: none; }
+  .pair[data-ready] .pair-ctl { grid-area: 2 / 1; }
+
+  .pair-ctl {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+  .pair-step {
+    font-size: 14px;
+    color: var(--sub);
+    min-width: 11ch;
+    text-align: center;
+  }
+  .pair-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--card);
+    color: var(--ink);
+    box-shadow: var(--shadow-s);
+    cursor: pointer;
+    transition: scale 140ms ease, background-color 140ms ease;
+  }
+  .pair-btn:hover { background: color-mix(in srgb, var(--line) 14%, var(--card)); }
+  .pair-btn:active { scale: 0.92; }
+  .pair-btn[disabled] { opacity: 0.4; cursor: default; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pair[data-ready] .slide { transition: none; }
+    .pair-btn:active { scale: 1; }
+  }
+</style>
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+
+  for (const pair of document.querySelectorAll<HTMLElement>('[data-pair]')) {
+    const slides = [...pair.querySelectorAll<HTMLElement>('.slide')];
+    const ctl = pair.querySelector<HTMLElement>('.pair-ctl');
+    const step = pair.querySelector<HTMLElement>('.pair-step');
+    const caps = slides.map((s) => s.querySelector('.cap')?.textContent ?? '');
+    if (slides.length < 2 || !ctl) continue;
+
+    // 동작 줄이기면 두 화면을 나란히 그대로 둔다
+    if (reduce.matches) continue;
+
+    let at = 0;
+    const show = (n: number) => {
+      at = Math.max(0, Math.min(slides.length - 1, n));
+      slides.forEach((s, i) => {
+        s.toggleAttribute('data-on', i === at);
+        s.setAttribute('aria-hidden', i === at ? 'false' : 'true');
+      });
+      if (step) step.textContent = caps[at] ?? '';
+      ctl.querySelectorAll<HTMLButtonElement>('.pair-btn').forEach((b) => {
+        const go = Number(b.dataset.go);
+        b.disabled = at + go < 0 || at + go > slides.length - 1;
+      });
+    };
+
+    pair.setAttribute('data-ready', '');
+    ctl.hidden = false;
+    show(0);
+
+    ctl.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('.pair-btn');
+      if (btn) show(at + Number(btn.dataset.go));
+    });
+
+    // 구간에 들어올 때 한 번만 두 번째 화면으로 넘어간다
+    let done = false;
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const en of entries) {
+          if (!en.isIntersecting || done) continue;
+          done = true;
+          io.disconnect();
+          setTimeout(() => {
+            if (at === 0) show(1);
+          }, 1100);
+        }
+      },
+      { threshold: 0.55 }
+    );
+    io.observe(pair);
+  }
+</script>

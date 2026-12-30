@@ -1,0 +1,135 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import {
+  SITE_URL,
+  APP_NAME,
+  APP_STORE_ID,
+  NAVER_VERIFICATION,
+  GOOGLE_VERIFICATION,
+} from '../site.config';
+
+interface Props {
+  title: string;
+  description: string;
+  /** '/support/' 처럼 앞뒤에 슬래시를 붙인 경로 */
+  path?: string;
+  /** JSON-LD 등 head 에 더 넣을 것 */
+  jsonLd?: unknown;
+  /** 노선 띠를 쓰는 페이지(첫 페이지)인지 */
+  rail?: boolean;
+  /** 첫 구간이 어두운 배경인지. 머리말을 그 어둠에 이어 붙인다. */
+  heroDark?: boolean;
+  /** 404 처럼 검색에 넣지 않을 페이지 */
+  noIndex?: boolean;
+}
+
+const {
+  title,
+  description,
+  path = '/',
+  jsonLd,
+  rail = false,
+  heroDark = false,
+  noIndex = false,
+} = Astro.props;
+const canonical = `${SITE_URL}${path}`;
+const ogImage = `${SITE_URL}/og.png`;
+---
+
+<!doctype html>
+<html lang="ko" data-line="2">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noIndex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={APP_NAME} />
+    <meta property="og:locale" content="ko_KR" />
+    {!noIndex && <meta property="og:url" content={canonical} />}
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    {/* iPhone Safari 상단에 앱 설치 배너를 띄운다 */}
+    <meta name="apple-itunes-app" content={`app-id=${APP_STORE_ID}`} />
+
+    <meta name="theme-color" content="#f0eee9" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#16242f" media="(prefers-color-scheme: dark)" />
+
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <link
+      rel="preload"
+      href="/fonts/pretendard-subset.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+
+    {NAVER_VERIFICATION && <meta name="naver-site-verification" content={NAVER_VERIFICATION} />}
+    {GOOGLE_VERIFICATION && <meta name="google-site-verification" content={GOOGLE_VERIFICATION} />}
+
+    {
+      jsonLd && (
+        <script
+          type="application/ld+json"
+          set:html={JSON.stringify(jsonLd)}
+        />
+      )
+    }
+
+    {/* 기기별 버튼을 그리기 전에 정한다. 알아내지 못하면 App Store 링크가 그대로 보인다. */}
+    <script is:inline>
+      (function () {
+        try {
+          var ua = navigator.userAgent || '';
+          var ios =
+            /iPhone|iPad|iPod/.test(ua) ||
+            (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+          var android = /Android/.test(ua);
+          document.documentElement.dataset.device = ios
+            ? 'ios'
+            : android
+              ? 'android'
+              : 'desktop';
+        } catch (e) {
+          /* 못 알아내면 그대로 둔다 */
+        }
+      })();
+    </script>
+  </head>
+
+  <body class={rail ? 'has-rail' : ''}>
+    <a class="skip" href="#main">본문으로 건너뛰기</a>
+    <slot name="rail" />
+    <Header onDark={heroDark} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+
+    <style is:global>
+      body.has-rail { padding-block-start: var(--rail-h); }
+      @media (min-width: 1024px) {
+        body.has-rail {
+          padding-block-start: 0;
+          padding-inline-start: 208px;
+        }
+      }
+    </style>
+  </body>
+</html>

@@ -1,0 +1,125 @@
+---
+import { APP_STORE_URL } from '../site.config';
+
+interface Props {
+  /** button = 초록 알약 버튼, badge = Apple 공식 배지 */
+  variant?: 'button' | 'badge';
+  /** 데스크톱에서 QR 코드를 함께 보여 줄지 (종점에서만) */
+  qr?: boolean;
+  label?: string;
+}
+
+const { variant = 'button', qr = false, label = 'App Store에서 받기' } = Astro.props;
+---
+
+<div class="cta" data-cta>
+  {/* 기본값. 기기를 못 알아내거나 자바스크립트가 꺼져 있으면 이것만 보인다. */}
+  <div class="cta-store">
+    {
+      variant === 'badge' ? (
+        <a class="badge-link" href={APP_STORE_URL} rel="noopener">
+          {/* Apple 공식 한국어 배지. 색 변경·기울이기·애니메이션 없이 그대로 쓴다. */}
+          <img
+            src="/app-store-badge-ko.svg"
+            width="130"
+            height="40"
+            alt="App Store에서 다운로드"
+            decoding="async"
+          />
+        </a>
+      ) : (
+        <a class="btn btn-primary" href={APP_STORE_URL} rel="noopener">
+          {label}
+        </a>
+      )
+    }
+
+    {
+      qr && (
+        <div class="qr">
+          <img src="/qr-appstore.svg" width="116" height="116" alt="" decoding="async" />
+          <p class="fine">iPhone 카메라로 찍어 보세요</p>
+        </div>
+      )
+    }
+  </div>
+
+  {/* 안드로이드에서만 보이는 안내 */}
+  <div class="cta-android" hidden>
+    <p class="android-note">지금은 iPhone에서 쓸 수 있어요</p>
+    <button type="button" class="btn btn-ghost" data-copy={APP_STORE_URL}>
+      <span data-copy-label>앱 주소 복사하기</span>
+    </button>
+  </div>
+</div>
+
+<style>
+  .cta { display: grid; gap: 14px; justify-items: start; }
+  .cta-store { display: flex; align-items: center; gap: clamp(20px, 4vw, 34px); flex-wrap: wrap; }
+
+  /* Apple 가이드라인: 높이 40px 이상, 사방 여백은 배지 높이의 1/4 이상 */
+  .badge-link {
+    --badge-h: clamp(40px, 4.2vw, 52px);
+    display: inline-block;
+    padding: calc(var(--badge-h) / 4);
+    margin: calc(var(--badge-h) / -4);
+    border-radius: 12px;
+  }
+  .badge-link img { height: var(--badge-h); width: auto; }
+
+  .qr { display: none; }
+  @media (min-width: 900px) and (hover: hover) {
+    .qr { display: grid; gap: 8px; justify-items: center; }
+    .qr img {
+      width: 104px;
+      height: 104px;
+      background: #fff;
+      padding: 9px;
+      border-radius: 14px;
+      box-shadow: var(--shadow-s);
+    }
+  }
+
+  .android-note { font-weight: 700; font-size: 18px; margin-bottom: 12px; }
+
+  /* 기기별로 보여 줄 것을 고른다 */
+  :global(html[data-device='android']) .cta-store { display: none; }
+  :global(html[data-device='android']) .cta-android { display: block; }
+
+  .copied { color: var(--teal); font-weight: 700; }
+</style>
+
+<script>
+  // 주소 복사 (안드로이드 안내용)
+  document.addEventListener('click', async (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-copy]');
+    if (!btn) return;
+    const url = btn.dataset.copy ?? '';
+    const label = btn.querySelector<HTMLElement>('[data-copy-label]');
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = url;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.append(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+      } catch {
+        /* 복사를 막는 환경이면 조용히 넘어간다 */
+      }
+      ta.remove();
+    }
+    if (label) {
+      const before = label.textContent;
+      label.textContent = '복사했어요';
+      label.classList.add('copied');
+      setTimeout(() => {
+        label.textContent = before;
+        label.classList.remove('copied');
+      }, 2000);
+    }
+  });
+</script>

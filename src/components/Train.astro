@@ -1,0 +1,85 @@
+---
+/**
+ * 앱 아이콘의 초록 열차와 창가의 회사원을 그대로 옮긴 SVG.
+ * 좌표와 색은 assets/raw/icon.png 를 픽셀 단위로 재서 맞췄다.
+ * 차체 색은 --train-body, 아래 띠는 --train-stripe 로 노선에 따라 바뀐다.
+ */
+interface Props {
+  /** 그려질 너비(px). 높이는 비율로 따라간다. */
+  width?: number;
+  /** 왼쪽 속도선을 함께 그릴지 */
+  lines?: boolean;
+  class?: string;
+  title?: string;
+}
+const { width = 120, lines = false, class: cls = '', title } = Astro.props;
+const h = Math.round((width * 360) / 630);
+---
+
+<svg
+  class={`train ${cls}`}
+  width={width}
+  height={h}
+  viewBox={lines ? '-230 0 860 360' : '0 0 630 360'}
+  fill="none"
+  xmlns="http://www.w3.org/2000/svg"
+  role={title ? 'img' : 'presentation'}
+  aria-label={title}
+  aria-hidden={title ? undefined : 'true'}
+>
+  {lines && (
+    <g fill="#85a3a1" opacity="0.75">
+      <rect x="-179" y="62" width="147" height="22" rx="11" />
+      <rect x="-127" y="125" width="95" height="22" rx="11" />
+      <rect x="-158" y="188" width="126" height="22" rx="11" />
+    </g>
+  )}
+
+  <!-- 바퀴 -->
+  <g>
+    <circle cx="130.5" cy="314" r="46.5" fill="#2b2f33" />
+    <circle cx="130.5" cy="314" r="15" fill="#9aa3a8" />
+    <circle cx="498.5" cy="314" r="46.5" fill="#2b2f33" />
+    <circle cx="498.5" cy="314" r="15" fill="#9aa3a8" />
+  </g>
+
+  <!-- 차체 -->
+  <rect x="0" y="0" width="630" height="314" rx="125" fill="var(--train-body, #00a84d)" />
+  <!-- 아래 띠 -->
+  <rect x="43" y="247" width="543" height="29" rx="14.5" fill="var(--train-stripe, #59c58b)" />
+  <!-- 전조등 -->
+  <circle cx="577" cy="220" r="25.5" fill="#ffe089" />
+
+  <!-- 창 -->
+  <rect x="200" y="31" width="314" height="168" rx="63" fill="#e8f4ff" />
+
+  <!-- 창가의 회사원. 얼굴은 턱이 좁은 타원, 머리는 위만 둥근 모자 모양이다. -->
+  <g>
+    <!-- 얼굴 -->
+    <ellipse cx="356.5" cy="102" rx="52.5" ry="55.6" fill="#f6d2b0" />
+    <!-- 머리 -->
+    <path
+      d="M305 68 V61 A20 20 0 0 1 325 41 H388 A20 20 0 0 1 408 61 V68 C408 76 403 82 398 85 L315 85 C310 82 305 76 305 68 Z"
+      fill="#3c2b25"
+    />
+    <!-- 셔츠 -->
+    <path
+      d="M305 156 C296 160 294 170 294 180 C294 191 298 199 303 199 L410 199 C415 199 419 191 419 180 C419 170 417 160 408 156 Z"
+      fill="#ffffff"
+    />
+    <!-- 넥타이 -->
+    <path d="M343 155 L370 155 L357 199 Z" fill="#c8463d" />
+    <!-- 눈 -->
+    <circle cx="332.5" cy="106" r="8" fill="#2a2320" />
+    <circle cx="380.5" cy="106" r="8" fill="#2a2320" />
+    <!-- 미소 -->
+    <path d="M335 118 Q356.5 158 378 118" stroke="#895439" stroke-width="9" stroke-linecap="round" fill="none" />
+  </g>
+</svg>
+
+<style>
+  .train {
+    overflow: visible;
+    filter: drop-shadow(0 6px 10px rgb(16 28 40 / 18%));
+  }
+</style>
