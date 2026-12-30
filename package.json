@@ -21,7 +21,8 @@
     "lh": "node scripts/lh.mjs",
     "rail": "node scripts/rail-check.mjs",
     "sections": "node scripts/sections.mjs",
-    "train": "node scripts/train-compare.mjs"
+    "train": "node scripts/train-compare.mjs",
+    "live": "node scripts/live-check.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.8",
