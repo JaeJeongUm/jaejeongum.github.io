@@ -9,6 +9,7 @@ import { readFile, readdir, stat } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { join, extname } from 'node:path';
 import { serve } from './shots.mjs';
+import { charsets } from './make-fonts.mjs';
 
 const DIST = 'dist';
 const fails = [];
@@ -256,15 +257,21 @@ try {
   const browser = await chromium.launch();
   for (const [label, w, h] of [['모바일 390x844', 390, 844]]) {
     const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 2 });
-    let bytes = 0;
-    page.on('response', async (res) => {
-      const t = res.request().resourceType();
-      if (!['document', 'stylesheet', 'font', 'image', 'script'].includes(t)) return;
-      try { bytes += (await res.body()).length; } catch { /* 캐시 등 */ }
-    });
     await page.goto(base + '/', { waitUntil: 'networkidle' });
     await page.evaluate(() => document.fonts.ready);
-    await page.waitForTimeout(400);
+    await page.waitForTimeout(600);
+    // 실제로 받은 리소스를 브라우저에게 직접 물어본다 (응답 본문 읽기는 놓치는 게 생긴다)
+    const bytes = await page.evaluate(() =>
+      performance
+        .getEntriesByType('resource')
+        .concat(performance.getEntriesByType('navigation'))
+        .filter((e) =>
+          ['document', 'navigation', 'link', 'css', 'script', 'img', 'image', 'fetch', 'other'].includes(
+            e.initiatorType ?? e.entryType
+          ) || true
+        )
+        .reduce((n, e) => n + (e.decodedBodySize || e.transferSize || 0), 0)
+    );
     if (bytes > 700 * 1024) fail(`첫 화면 전송량 ${kb(bytes)} (${label}, 700KB 이하여야 함)`);
     else ok(`첫 화면 전송량 ${kb(bytes)} (${label}, 기준 700KB)`);
 
@@ -314,6 +321,46 @@ try {
     if (noJsState.cta && noJsState.headings >= 10 && noJsState.pairs)
       ok(`자바스크립트 꺼짐: 제목 ${noJsState.headings}개, 이미지 ${noJsState.images}장, 다운로드 버튼 보임`);
     await ctx.close();
+
+    /* 글꼴 subset 에 빠진 글자가 없는지 (화면에 그려지는 글자 전부 확인) */
+    const sets = await charsets();
+    const fontPage = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    const usedByFont = { Pretendard: new Set(), Jua: new Set() };
+    for (const route of ['/', '/support/', '/privacy/', '/nope/']) {
+      await fontPage.goto(base + route, { waitUntil: 'networkidle' });
+      const seenChars = await fontPage.evaluate(() => {
+        const out = {};
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+          const text = n.nodeValue ?? '';
+          if (!text.trim()) continue;
+          const el = n.parentElement;
+          if (!el || el.closest('script, style, template')) continue;
+          const cs = getComputedStyle(el);
+          if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+          const fam = (cs.fontFamily.split(',')[0] || '').replace(/["']/g, '').trim();
+          (out[fam] ??= []).push(text);
+        }
+        return out;
+      });
+      for (const [fam, texts] of Object.entries(seenChars)) {
+        if (!usedByFont[fam]) continue;
+        for (const t of texts.join('')) if (t.codePointAt(0) > 31) usedByFont[fam].add(t);
+      }
+    }
+    await fontPage.close();
+    const missingGlyphs = [];
+    for (const [fam, set] of Object.entries(usedByFont)) {
+      const have = fam === 'Jua' ? sets.jua : sets.pretendard;
+      const gone = [...set].filter((c) => !have.includes(c));
+      if (gone.length) missingGlyphs.push(`${fam}: ${gone.join('')}`);
+    }
+    if (missingGlyphs.length)
+      fail(`글꼴 subset 에 빠진 글자 — ${missingGlyphs.join(' / ')} (scripts/make-fonts.mjs 의 JUA_TEXT 등을 고치세요)`);
+    else
+      ok(
+        `글꼴 subset 에 빠진 글자 없음 (Pretendard ${usedByFont.Pretendard.size}자 쓰고 ${sets.pretendard.length}자 포함, Jua ${usedByFont.Jua.size}자 쓰고 ${sets.jua.length}자 포함)`
+      );
 
     /* 키보드: 모든 링크·버튼에 도달하고 초점 표시가 보이는지 */
     const kbCtx = await browser.newContext({ viewport: { width: 1440, height: 900 } });

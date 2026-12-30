@@ -120,6 +120,7 @@ npm run build        # 빌드
 npm run check        # 12장 검수 (배포 전 반드시)
 npm run shots        # 모바일·데스크톱 / 밝게·어둡게 스크린샷
 npm run lh           # Lighthouse 모바일 점수
+npm run live         # 배포된 실제 주소 점검 (콘솔 오류·끊긴 요청·환승 색)
 ```
 
 - 스토어 스크린샷이 바뀌면: `npm run assets` (원본을 다시 받고 조각을 다시 자르고 공유 이미지도 다시 만듭니다)
